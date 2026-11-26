@@ -40,6 +40,7 @@
                         <option value="Distribuidor">Distribuidor</option>
                         <option value="Call">Call</option>
                         <option value="Laboratorio">Laboratorio</option>
+                        <option value="Medico">Médico</option>
                     </select>
                 </div>
 

@@ -3,17 +3,22 @@
 namespace App\Http\Middleware;
 
 use Closure;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
-class ProduccionAccess
+class UsuariosAccess
 {
-    public function handle($request, Closure $next)
-    {
-        $user = Auth::user();
+    public function handle(
+        Request $request,
+        Closure $next
+    ): Response {
+        $user = $request->user();
 
-        if (!$user || !in_array($user->rol, ['Admin'], true)) {
-            abort(403, 'No tienes permisos para acceder a Usuarios.');
-        }
+        abort_unless(
+            $user && $user->isActivo() && $user->isAdmin(),
+            403,
+            'No tienes permisos para acceder a Usuarios.'
+        );
 
         return $next($request);
     }
