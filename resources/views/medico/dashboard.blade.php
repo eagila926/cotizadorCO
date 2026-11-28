@@ -1,222 +1,489 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
+@extends('medico.layouts.app')
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+@section('title', 'Inicio')
 
-    <title>Portal Médico | Escollanos</title>
+@section('content')
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+<!-- ENCABEZADO -->
 
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
-            color: #263238;
-        }
+<div class="page-header">
 
-        header {
-            background: #245750;
-            color: white;
-            padding: 18px 24px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 15px;
-            flex-wrap: wrap;
-        }
+    <h1>
+        Bienvenido/a,
+        {{ $medico?->full_name
+            ?? ($user->nombre . ' ' . $user->apellido) }}
+    </h1>
 
-        main {
-            max-width: 1100px;
-            margin: 40px auto;
-            padding: 0 20px;
-        }
+    <p class="text-muted">
+        Portal de prescripción ortomolecular.
+    </p>
 
-        .welcome {
-            margin-bottom: 30px;
-        }
+</div>
 
-        .cards {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 24px;
-        }
+<!-- DATOS PROFESIONALES -->
 
-        .card {
-            background: white;
-            border: 1px solid #e0e5e9;
-            border-radius: 12px;
-            padding: 30px;
-        }
+@if($medico)
 
-        .card h2 {
-            margin-top: 0;
-        }
+    <div class="card profile-card">
 
-        .card p {
-            line-height: 1.6;
-            color: #607078;
-        }
+        <h3 class="profile-title">
+            Datos profesionales
+        </h3>
 
-        .button {
-            border: 0;
-            border-radius: 6px;
-            background: #245750;
-            color: white;
-            padding: 12px 20px;
-            cursor: pointer;
-        }
+        <div class="profile-grid">
 
-        .button:disabled {
-            background: #a5b2af;
-            cursor: not-allowed;
-        }
+            <div>
+                <small class="text-muted">
+                    Identificación
+                </small>
 
-        .logout {
-            background: transparent;
-            border: 1px solid white;
-        }
+                <p>{{ $medico->cedula }}</p>
+            </div>
 
-        @media (max-width: 768px) {
-            .cards {
-                grid-template-columns: 1fr;
-            }
+            <div>
+                <small class="text-muted">
+                    Correo electrónico
+                </small>
 
-            main {
-                margin: 25px auto;
-            }
-        }
-    </style>
-</head>
+                <p>{{ $medico->correo }}</p>
+            </div>
 
-<body>
+            <div>
+                <small class="text-muted">
+                    Centro médico
+                </small>
 
-<header>
-    <strong>ESCOLLANOS | Portal Médico</strong>
+                <p>
+                    {{ $medico->centro_medico ?: 'No registrado' }}
+                </p>
+            </div>
 
-    <form action="{{ route('logout') }}" method="POST">
-        @csrf
+            <div>
+                <small class="text-muted">
+                    Teléfono
+                </small>
 
-        <button class="button logout" type="submit">
-            Cerrar sesión
-        </button>
-    </form>
-</header>
+                <p>
+                    {{ $medico->telefono ?: 'No registrado' }}
+                </p>
+            </div>
 
-<main>
+            <div>
+                <small class="text-muted">
+                    Dirección
+                </small>
 
-    <section class="welcome">
+                <p>
+                    {{ $medico->direccion ?: 'No registrada' }}
+                </p>
+            </div>
 
-        <h1>
-            Bienvenido/a,
-            {{ $medico?->full_name
-                ?? ($user->nombre . ' ' . $user->apellido) }}
-        </h1>
+            <div>
+                <small class="text-muted">
+                    Firma profesional
+                </small>
 
-        <p>Portal de prescripción ortomolecular.</p>
+                <p>
+                    @if($medico->firma)
+
+                        <span class="status-registered">
+                            Registrada
+                        </span>
+
+                    @else
+
+                        <span class="status-pending">
+                            Pendiente de registrar
+                        </span>
+
+                    @endif
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+@else
+
+    <div class="alert profile-alert">
+
+        <strong>
+            Perfil profesional no disponible.
+        </strong>
+
+        <p>
+
+            @if($perfilDuplicado ?? false)
+
+                Existe más de un perfil profesional
+                asociado a su correo electrónico.
+
+            @else
+
+                No se ha encontrado un perfil profesional
+                asociado a su correo electrónico.
+
+            @endif
+
+            Contacte con el administrador del sistema.
+
+        </p>
+
+    </div>
+
+@endif
+
+<!-- OPCIONES DE PRESCRIPCIÓN -->
+
+<div class="grid">
+
+    <!-- FÓRMULAS PREDETERMINADAS -->
+
+    <section class="card option-card">
+
+        <div class="option-icon">
+
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="30"
+                height="30"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+            >
+                <rect x="8" y="3" width="8" height="4" rx="1"/>
+                <path d="M16 5h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/>
+                <path d="M8 12h8"/>
+                <path d="M8 16h8"/>
+            </svg>
+
+        </div>
+
+        <h2>
+            Fórmulas predeterminadas
+        </h2>
+
+        <p class="text-muted">
+
+            Seleccione una fórmula del catálogo institucional
+            de Escollanos, consulte su composición y personalice
+            los activos según las necesidades del paciente.
+
+        </p>
 
         @if($medico)
 
-            <div class="card" style="margin-top: 20px;">
-
-                <h2>Datos profesionales</h2>
-
-                <p>
-                    <strong>Identificación:</strong>
-                    {{ $medico->cedula }}
-                </p>
-
-                <p>
-                    <strong>Centro médico:</strong>
-                    {{ $medico->centro_medico ?? 'No registrado' }}
-                </p>
-
-                <p>
-                    <strong>Correo:</strong>
-                    {{ $medico->correo }}
-                </p>
-
-                <p>
-                    <strong>Teléfono:</strong>
-                    {{ $medico->telefono ?? 'No registrado' }}
-                </p>
-
-                <p>
-                    <strong>Dirección:</strong>
-                    {{ $medico->direccion ?? 'No registrada' }}
-                </p>
-
-            </div>
+            <a
+                href="{{ route('medico.formulas.establecidas') }}"
+                class="button"
+            >
+                Seleccionar fórmula
+            </a>
 
         @else
 
-            <div style="
-                background: #fff3cd;
-                border: 1px solid #ffe69c;
-                padding: 15px;
-                border-radius: 8px;
-                color: #664d03;
-                margin-top: 20px;
-            ">
-
-                <strong>Perfil profesional no disponible.</strong>
-
-                @if($perfilDuplicado)
-
-                    Existe más de un perfil profesional
-                    asociado a su correo electrónico.
-
-                @else
-
-                    No se ha encontrado un médico asociado
-                    a su correo electrónico.
-
-                @endif
-
-                Contacte con el administrador del sistema.
-
-            </div>
+            <button
+                type="button"
+                class="button"
+                disabled
+            >
+                Perfil no disponible
+            </button>
 
         @endif
 
     </section>
 
-    <div class="cards">
+    <!-- FÓRMULAS PERSONALIZADAS -->
 
-        <section class="card">
-            <h2>Fórmulas predeterminadas</h2>
+    <section class="card option-card">
 
-            <p>
-                Seleccione una fórmula del catálogo
-                institucional de Escollanos.
-            </p>
+        <div class="option-icon">
 
-            <button class="button" disabled>
-                Próximamente
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="30"
+                height="30"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+            >
+                <path d="M9 3h6"/>
+                <path d="M10 3v7l-6 9a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-6-9V3"/>
+                <path d="M7 16h10"/>
+            </svg>
+
+        </div>
+
+        <h2>
+            Fórmulas personalizadas
+        </h2>
+
+        <p class="text-muted">
+
+            Diseñe una fórmula desde cero seleccionando
+            los activos disponibles y configurando sus
+            concentraciones y unidades de medida.
+
+        </p>
+
+        @if($medico)
+
+            <a
+                href="{{ route('medico.formulas.crear') }}"
+                class="button"
+            >
+                Crear fórmula
+            </a>
+
+        @else
+
+            <button
+                type="button"
+                class="button"
+                disabled
+            >
+                Perfil no disponible
             </button>
-        </section>
 
-        <section class="card">
-            <h2>Fórmulas personalizadas</h2>
+        @endif
 
-            <p>
-                Diseñe una fórmula seleccionando los
-                activos y sus concentraciones.
-            </p>
+    </section>
 
-            <button class="button" disabled>
-                Próximamente
+    <section class="card option-card">
+
+        <div class="option-icon">
+
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="30"
+                height="30"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+            >
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 7v5l3 2"/>
+            </svg>
+
+        </div>
+
+        <h2>Historial de prescripciones</h2>
+
+        <p class="text-muted">
+
+            Consulte las fórmulas prescritas,
+            los pacientes registrados y el estado
+            de sus prescripciones.
+
+        </p>
+
+        @if($medico)
+
+            <a
+                href="{{ route('medico.prescripciones.historial') }}"
+                class="button"
+            >
+                Ver historial
+            </a>
+
+        @else
+
+            <button type="button" class="button" disabled>
+
+                Perfil no disponible
+
             </button>
-        </section>
 
-    </div>
+        @endif
 
-</main>
+    </section>
 
-</body>
-</html>
+</div>
+
+@endsection
+
+
+@push('styles')
+
+<style>
+
+    /* ==============================
+       PERFIL PROFESIONAL
+    ============================== */
+
+    .profile-card {
+        margin-bottom: 28px;
+    }
+
+    .profile-title {
+        margin: 0 0 22px;
+    }
+
+    .profile-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    .profile-grid small {
+        font-size: 13px;
+    }
+
+    .profile-grid p {
+        margin: 7px 0;
+        overflow-wrap: anywhere;
+        font-size: 15px;
+        font-weight: 500;
+    }
+
+    .profile-alert {
+        margin-bottom: 24px;
+    }
+
+    .profile-alert p {
+        margin-bottom: 0;
+        line-height: 1.6;
+    }
+
+    /* ==============================
+       ESTADO DE FIRMA
+    ============================== */
+
+    .status-registered {
+        display: inline-block;
+        color: #166534;
+        background: #dcfce7;
+        border-radius: 5px;
+        padding: 5px 10px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .status-pending {
+        display: inline-block;
+        color: #92400e;
+        background: #fef3c7;
+        border-radius: 5px;
+        padding: 5px 10px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    /* ==============================
+       TARJETAS DE OPCIONES
+    ============================== */
+
+    .option-card {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 28px;
+        transition:
+            border-color .2s ease,
+            box-shadow .2s ease,
+            transform .2s ease;
+    }
+
+    .option-card:hover {
+        border-color: #245750;
+        box-shadow: 0 5px 18px rgba(0, 0, 0, .06);
+        transform: translateY(-2px);
+    }
+
+    .option-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        background: #e8f1ef;
+        color: #245750;
+        margin-bottom: 20px;
+    }
+
+    .option-card h2 {
+        margin: 0 0 10px;
+        font-size: 23px;
+        line-height: 1.3;
+    }
+
+    .option-card p {
+        flex: 1;
+        line-height: 1.7;
+        margin: 0 0 24px;
+    }
+
+    .option-card .button {
+        width: 100%;
+        margin-top: auto;
+    }
+
+    /* ==============================
+       RESPONSIVE
+    ============================== */
+
+    @media (max-width: 992px) {
+
+        .profile-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+    }
+
+    @media (max-width: 768px) {
+
+        .profile-grid {
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        .option-card {
+            padding: 22px;
+        }
+
+        .option-card h2 {
+            font-size: 21px;
+        }
+
+        .option-card .button {
+            width: 100%;
+        }
+
+        .option-icon {
+            width: 50px;
+            height: 50px;
+            margin-bottom: 16px;
+        }
+
+    }
+
+.grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 992px) {
+    .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+@endpush

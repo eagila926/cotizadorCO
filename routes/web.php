@@ -26,6 +26,14 @@ use App\Http\Controllers\FormulaHomeoController;
 
 use App\Http\Controllers\Medico\DashboardController
     as MedicoDashboardController;
+use App\Http\Controllers\Medico\FormulaEstablecidaController;
+use App\Http\Controllers\Medico\FormulaEditorController;
+use App\Http\Controllers\Medico\FormulaCalculoController;
+use App\Http\Controllers\Medico\PacienteController;
+use App\Http\Controllers\Medico\PrescripcionController;
+use App\Http\Controllers\Medico\HistorialController;
+use App\Http\Controllers\Medico\FinalizarPrescripcionController;
+use App\Http\Controllers\Medico\RecetaMedicaController;
 
 // =====================================================
 // MIDDLEWARE
@@ -95,10 +103,6 @@ Route::middleware('guest')->group(function () {
 |--------------------------------------------------------------------------
 | PORTAL EXCLUSIVO PARA MÉDICOS
 |--------------------------------------------------------------------------
-|
-| Acceso permitido únicamente al rol Medico.
-| Las funcionalidades médicas se incorporarán progresivamente.
-|
 */
 
 Route::middleware(['auth', 'role:Medico'])
@@ -106,7 +110,7 @@ Route::middleware(['auth', 'role:Medico'])
     ->name('medico.')
     ->group(function () {
 
-        // Dashboard médico
+        // Dashboard
 
         Route::get(
             '/dashboard',
@@ -115,21 +119,204 @@ Route::middleware(['auth', 'role:Medico'])
 
         /*
         |--------------------------------------------------------------------------
-        | Próximas funcionalidades del portal médico
+        | Fórmulas médicas
         |--------------------------------------------------------------------------
-        |
-        | Perfil profesional
-        | Fórmulas predeterminadas
-        | Fórmulas personalizadas
-        | Registro de pacientes
-        | Generación de recetas
-        | Historial de prescripciones
-        |
         */
+
+        Route::prefix('formulas')
+            ->name('formulas.')
+            ->group(function () {
+
+                // Catálogo institucional
+
+                Route::get(
+                    '/establecidas',
+                    [FormulaEstablecidaController::class, 'index']
+                )->name('establecidas');
+
+                Route::get(
+                    '/establecidas/buscar',
+                    [FormulaEstablecidaController::class, 'buscar']
+                )->name('buscar');
+
+                Route::get(
+                    '/establecidas/{id}',
+                    [FormulaEstablecidaController::class, 'show']
+                )
+                    ->whereNumber('id')
+                    ->name('detalle');
+
+                // Personalizar fórmula predeterminada
+
+                Route::get(
+                    '/establecidas/{id}/personalizar',
+                    [FormulaEditorController::class, 'editar']
+                )
+                    ->whereNumber('id')
+                    ->name('personalizar');
+                
+                Route::post(
+                    '/establecidas/{id}/prescribir',
+                    [
+                        FormulaEditorController::class,
+                        'prescribirOriginal'
+                    ]
+                )
+                    ->whereNumber('id')
+                    ->name('prescribir');
+
+                // Crear fórmula personalizada
+
+                Route::get(
+                    '/crear',
+                    [FormulaEditorController::class, 'crear']
+                )->name('crear');
+
+                // Buscar activos
+
+                Route::get(
+                    '/activos/buscar',
+                    [FormulaEditorController::class, 'buscarActivos']
+                )
+                    ->middleware('throttle:120,1')
+                    ->name('activos.buscar');
+
+                // Validar y guardar composición
+
+                Route::post(
+                    '/validar-composicion',
+                    [
+                        FormulaEditorController::class,
+                        'validarComposicion'
+                    ]
+                )->name('validar');
+
+                // Mostrar pantalla de configuración del tratamiento.
+
+                Route::get(
+                    '/posologia',
+                    [FormulaCalculoController::class, 'index']
+                )->name('posologia');
+
+
+                // Guardar configuración provisional.
+
+                Route::post(
+                    '/guardar-tratamiento',
+                    [FormulaCalculoController::class, 'guardar']
+                )->name('tratamiento.guardar');
+
+            });
+
+        /*
+|--------------------------------------------------------------------------
+| PACIENTES DEL PORTAL MÉDICO
+|--------------------------------------------------------------------------
+*/
+
+Route::prefix('pacientes')
+    ->name('pacientes.')
+    ->group(function () {
+
+        Route::post(
+            '/buscar',
+            [PacienteController::class, 'buscar']
+        )
+            ->middleware('throttle:30,1')
+            ->name('buscar');
 
     });
 
-/*
+    /*
+    |--------------------------------------------------------------------------
+    | PRESCRIPCIONES MÉDICAS
+    |--------------------------------------------------------------------------
+    */
+
+    Route::prefix('prescripciones')
+        ->name('prescripciones.')
+        ->group(function () {
+
+            Route::get(
+                '/crear',
+                [PrescripcionController::class, 'crear']
+            )->name('crear');
+
+            Route::post(
+                '/guardar',
+                [PrescripcionController::class, 'guardar']
+            )
+                ->middleware('throttle:10,1')
+                ->name('guardar');
+
+            Route::get(
+                '/historial',
+                [HistorialController::class, 'index']
+            )->name('historial');
+
+            Route::get(
+                '/{uuid}/detalle',
+                [HistorialController::class, 'show']
+            )
+                ->whereUuid('uuid')
+                ->name('detalle');
+
+            Route::post(
+                '/{uuid}/guardar-formula',
+                [
+                    FinalizarPrescripcionController::class,
+                    'guardarFormula'
+                ]
+            )
+                ->whereUuid('uuid')
+                ->middleware('throttle:10,1')
+                ->name('guardar-formula');        
+            
+            /*
+|--------------------------------------------------------------------------
+| Emisión de recetas médicas
+|--------------------------------------------------------------------------
+*/
+
+Route::post(
+
+    '/{uuid}/emitir',
+
+    [RecetaMedicaController::class, 'emitir']
+
+        )
+            ->whereUuid('uuid')
+            ->middleware('throttle:10,1')
+            ->name('emitir');
+
+
+        Route::get(
+
+            '/{uuid}/pdf',
+
+            [RecetaMedicaController::class, 'visualizar']
+
+        )
+            ->whereUuid('uuid')
+            ->name('pdf');
+
+
+        Route::get(
+
+            '/{uuid}/descargar',
+
+            [RecetaMedicaController::class, 'descargar']
+
+        )
+            ->whereUuid('uuid')
+            ->name('descargar');
+                
+        });
+
+    });
+
+
+    /*
 |--------------------------------------------------------------------------
 | RUTAS PROTEGIDAS
 |--------------------------------------------------------------------------
