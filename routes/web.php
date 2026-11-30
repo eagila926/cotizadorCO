@@ -45,6 +45,9 @@ use App\Http\Middleware\RecetasAccess;
 use App\Http\Middleware\EtiquetasAccess;
 use App\Http\Middleware\UsuariosAccess;
 
+use App\Http\Controllers\Visitador\PrescripcionController
+    as VisitadorPrescripcionController;
+
 /*
 |--------------------------------------------------------------------------
 | RUTAS PÚBLICAS
@@ -98,6 +101,63 @@ Route::middleware('guest')->group(function () {
     )->name('login.post');
 
 });
+
+
+/*
+|--------------------------------------------------------------------------
+| PRESCRIPCIONES DEL VISITADOR
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth', 'role:Visitador'])
+
+    ->prefix('visitador/prescripciones')
+
+    ->name('visitador.prescripciones.')
+
+    ->group(function () {
+
+        Route::get(
+            '/medicos/buscar',
+            [VisitadorPrescripcionController::class, 'buscarMedicos']
+        )
+            ->middleware('throttle:60,1')
+            ->name('medicos.buscar');
+
+        Route::post(
+            '/pacientes/buscar',
+            [VisitadorPrescripcionController::class, 'buscarPaciente']
+        )
+            ->middleware('throttle:30,1')
+            ->name('pacientes.buscar');
+
+        Route::get(
+            '/historial',
+            [VisitadorPrescripcionController::class, 'historial']
+        )->name('historial');
+
+        Route::get(
+            '/formula/{id}/tratamiento',
+            [VisitadorPrescripcionController::class, 'tratamiento']
+        )
+            ->whereNumber('id')
+            ->name('tratamiento');
+
+        Route::post(
+            '/formula/{id}/generar',
+            [VisitadorPrescripcionController::class, 'generar']
+        )
+            ->whereNumber('id')
+            ->middleware('throttle:10,1')
+            ->name('generar');
+
+        Route::get(
+            '/{uuid}/descargar',
+            [VisitadorPrescripcionController::class, 'descargar']
+        )
+            ->whereUuid('uuid')
+            ->name('descargar');
+    });
 
 /*
 |--------------------------------------------------------------------------

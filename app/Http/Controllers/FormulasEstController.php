@@ -322,6 +322,13 @@ class FormulasEstController extends Controller
      */
     public function recetaCreate(Request $request, int $id)
     {
+        abort_if(
+            $request->user()?->rol ===
+                \App\Models\User::ROLE_VISITADOR,
+            403,
+            'Utilice el nuevo módulo de prescripciones.'
+        );
+
         $f = Formula::findOrFail($id);
 
         $data = $request->validate([
