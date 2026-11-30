@@ -87,9 +87,27 @@
 
     <div class="card-body">
 
-        <h4 class="mb-3">
-            Fórmulas Establecidas
-        </h4>
+        <div class="d-flex justify-content-between
+            align-items-center flex-wrap gap-2 mb-3">
+
+            <h4 class="mb-0">
+                Fórmulas Establecidas
+            </h4>
+
+            @if(auth()->user()->rol === \App\Models\User::ROLE_VISITADOR)
+
+                <a href="{{ route('visitador.prescripciones.historial') }}"
+                class="btn btn-outline-primary btn-sm">
+
+                    <i class="bi bi-clock-history"></i>
+
+                    Historial de prescripciones
+
+                </a>
+
+            @endif
+
+        </div>
 
         <form
             action="{{ route('fe.add') }}"
@@ -685,6 +703,12 @@
 {{-- ========================================================= --}}
 {{-- MODAL CREAR RECETA                                        --}}
 {{-- ========================================================= --}}
+
+@if(auth()->user()->rol === \App\Models\User::ROLE_VISITADOR)
+
+    @include('visitador.prescripciones.modal')
+
+@else
 
 <div
     class="modal fade"
@@ -1526,5 +1550,5 @@ document.addEventListener(
     }
 );
 </script>
-
+@endif
 @endsection

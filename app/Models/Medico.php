@@ -34,8 +34,28 @@ class Medico extends Model
         'firma' => 'boolean',
     ];
 
+    /**
+     * Usuario visitador asignado al médico.
+     * Se conserva la relación existente.
+     */
     public function usuario()
     {
-        return $this->belongsTo(User::class, 'user_id', 'id_user');
+        return $this->belongsTo(
+            User::class,
+            'user_id',
+            'id_user'
+        );
+    }
+
+    /**
+     * Cuenta de acceso individual del médico.
+     */
+    public function cuentaMedico()
+    {
+        return $this->hasOne(
+            User::class,
+            'correo',
+            'correo'
+        )->where('rol', User::ROLE_MEDICO);
     }
 }

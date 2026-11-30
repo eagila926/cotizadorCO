@@ -15,14 +15,26 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $cred = $request->validate([
-            'correo'   => ['required','email','max:100'],
-            'password' => ['required','min:4','max:255'],
+            'correo' => ['required', 'email', 'max:100'],
+            'password' => ['required', 'min:4', 'max:255'],
         ]);
 
         $cred['estado'] = 1;
 
-        if (Auth::attempt($cred, $request->boolean('remember'))) {
+        if (Auth::attempt(
+            $cred,
+            $request->boolean('remember')
+        )) {
             $request->session()->regenerate();
+
+            $user = Auth::user();
+
+            if ($user->isMedico()) {
+                $request->session()->forget('url.intended');
+
+                return redirect()->route('medico.dashboard');
+            }
+
             return redirect()->intended(route('home'));
         }
 
@@ -34,8 +46,10 @@ class AuthController extends Controller
     public function logout(Request $request)
     {
         Auth::logout();
+
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
         return redirect()->route('login');
     }
 }

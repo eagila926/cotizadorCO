@@ -107,4 +107,29 @@ class UserController extends Controller
             abort(403, 'No tiene permisos para gestionar usuarios.');
         }
     }
+
+    /**
+     * Médicos asignados al usuario visitador.
+     */
+    public function medicosAsignados()
+    {
+        return $this->hasMany(
+            Medico::class,
+            'user_id',
+            'id_user'
+        );
+    }
+
+    /**
+     * Perfil profesional del usuario médico.
+     * Vinculación mediante correo electrónico.
+     */
+    public function perfilMedico()
+    {
+        return $this->hasOne(
+            Medico::class,
+            'correo',
+            'correo'
+        );
+    }
 }
