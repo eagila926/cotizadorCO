@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Throwable;
+use App\Services\FirmaMedicoService;
 
 class PrescripcionController extends Controller
 {
@@ -348,6 +349,13 @@ class PrescripcionController extends Controller
             return null;
         }
 
+        // Nuevo sistema de firmas digitalizadas.
+        if (!empty($medico->firma_path)) {
+            return app(FirmaMedicoService::class)
+                ->base64($medico);
+        }
+
+        // Compatibilidad con las firmas anteriores.
         $cedula = (string) $medico->cedula;
 
         if (!preg_match('/^[A-Za-z0-9_-]+$/D', $cedula)) {
@@ -366,7 +374,6 @@ class PrescripcionController extends Controller
             ];
 
             foreach ($rutas as $ruta) {
-
                 if ($imagen = $this->imagenBase64($ruta)) {
                     return $imagen;
                 }
