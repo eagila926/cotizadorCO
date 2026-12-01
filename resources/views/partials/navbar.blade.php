@@ -118,6 +118,70 @@
           </li>
         @endif
 
+
+        {{-- Gestión de médicos: Admin y Visitador --}}
+
+        @if($user && $user->isActivo()
+            && $user->hasRole(['Admin', 'Visitador']))
+
+            @if(Route::has('gestion-medicos.index'))
+
+                <li class="nav-item dropdown">
+
+                    <a class="nav-link dropdown-toggle
+                              {{ request()->routeIs('gestion-medicos.*')
+                                  ? 'fw-semibold' : '' }}"
+                      href="#"
+                      role="button"
+                      data-bs-toggle="dropdown"
+                      aria-expanded="false">
+
+                        <i class="bi bi-person-vcard"></i>
+                        Médicos
+
+                    </a>
+
+                    <ul class="dropdown-menu">
+
+                        <li>
+
+                            <a class="dropdown-item
+                                      {{ request()->routeIs('gestion-medicos.index')
+                                          ? 'active' : '' }}"
+                              href="{{ route('gestion-medicos.index') }}">
+
+                                <i class="bi bi-people me-2"></i>
+
+                                {{ $user->isAdmin()
+                                    ? 'Listado de médicos'
+                                    : 'Mis médicos' }}
+
+                            </a>
+
+                        </li>
+
+                        <li>
+
+                            <a class="dropdown-item
+                                      {{ request()->routeIs('gestion-medicos.create')
+                                          ? 'active' : '' }}"
+                              href="{{ route('gestion-medicos.create') }}">
+
+                                <i class="bi bi-person-plus me-2"></i>
+                                Registrar médico
+
+                            </a>
+
+                        </li>
+
+                    </ul>
+
+                </li>
+
+            @endif
+
+        @endif
+
         {{-- Usuarios: solo Admin --}}
         @if($user && $user->hasRole(['Admin']))
           <li class="nav-item dropdown">

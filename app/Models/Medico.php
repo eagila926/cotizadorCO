@@ -17,7 +17,7 @@ class Medico extends Model
 
     protected $keyType = 'string';
 
-    public $timestamps = false;
+    public $timestamps = true;
 
     protected $fillable = [
         'cedula',
@@ -30,13 +30,18 @@ class Medico extends Model
         'firma',
     ];
 
+    protected $hidden = [
+        'firma_path',
+    ];
+
     protected $casts = [
         'firma' => 'boolean',
+        'firma_autorizada_at' => 'datetime',
+        'firma_actualizada_at' => 'datetime',
     ];
 
     /**
      * Usuario visitador asignado al médico.
-     * Se conserva la relación existente.
      */
     public function usuario()
     {
@@ -57,5 +62,28 @@ class Medico extends Model
             'correo',
             'correo'
         )->where('rol', User::ROLE_MEDICO);
+    }
+
+    /**
+     * Usuario que registró la firma digitalizada.
+     */
+    public function usuarioFirma()
+    {
+        return $this->belongsTo(
+            User::class,
+            'firma_registrada_por',
+            'id_user'
+        );
+    }
+
+    /**
+     * Indica si existe una firma digitalizada
+     * con autorización registrada.
+     */
+    public function tieneFirmaDigitalizada(): bool
+    {
+        return !empty($this->firma_path)
+            && $this->firma_autorizada_at !== null
+            && !empty($this->firma_autorizacion_referencia);
     }
 }

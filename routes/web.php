@@ -48,6 +48,8 @@ use App\Http\Middleware\UsuariosAccess;
 use App\Http\Controllers\Visitador\PrescripcionController
     as VisitadorPrescripcionController;
 
+use App\Http\Controllers\GestionMedicosController;
+
 /*
 |--------------------------------------------------------------------------
 | RUTAS PÚBLICAS
@@ -157,6 +159,69 @@ Route::middleware(['auth', 'role:Visitador'])
         )
             ->whereUuid('uuid')
             ->name('descargar');
+    });
+
+/*
+|--------------------------------------------------------------------------
+| GESTIÓN DE MÉDICOS
+|--------------------------------------------------------------------------
+|
+| Acceso exclusivo:
+| - Admin
+| - Visitador
+|
+*/
+
+Route::middleware(['auth', 'role:Admin,Visitador'])
+    ->prefix('gestion-medicos')
+    ->name('gestion-medicos.')
+    ->group(function () {
+
+        Route::get(
+            '/',
+            [GestionMedicosController::class, 'index']
+        )->name('index');
+
+        Route::get(
+            '/crear',
+            [GestionMedicosController::class, 'create']
+        )->name('create');
+
+        Route::post(
+            '/',
+            [GestionMedicosController::class, 'store']
+        )->middleware('throttle:20,1')
+            ->name('store');
+
+        Route::get(
+            '/{medico}/editar',
+            [GestionMedicosController::class, 'edit']
+        )->name('edit');
+
+        Route::put(
+            '/{medico}',
+            [GestionMedicosController::class, 'update']
+        )->middleware('throttle:30,1')
+            ->name('update');
+
+        Route::get(
+            '/{medico}/firma',
+            [
+                GestionMedicosController::class,
+                'visualizarFirma'
+            ]
+        )->middleware('throttle:60,1')
+            ->name('firma');
+
+        Route::patch(
+            '/{medico}/revocar-firma',
+            [
+                GestionMedicosController::class,
+                'revocarFirma'
+            ]
+        )->middleware('role:Admin')
+            ->name('firma.revocar');
+
     });
 
 /*
